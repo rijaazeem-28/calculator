@@ -61,10 +61,7 @@ def backspace():
 
 
 st.title("Scientific Calculator by Rija")
-st.caption(
-    "Type an expression on your keyboard and press **Enter**, "
-    "or build one using the buttons below with your mouse."
-)
+
 
 st.text_input(
     "Expression",
