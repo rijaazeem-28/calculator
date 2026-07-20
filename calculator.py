@@ -72,7 +72,6 @@ st.text_input(
     "Expression",
     key="expression",
     on_change=calculate,
-    placeholder="e.g. sin(pi/2) + sqrt(16)",
     label_visibility="collapsed",
 )
 
