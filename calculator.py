@@ -1,9 +1,11 @@
 import streamlit as st
 import math
 
-st.set_page_config(page_title="Scientific Calculator", layout="centered")
+st.set_page_config(page_title="Scientific Calculator", page_icon="🧮", layout="centered")
 
-
+# ---------------------------------------------------------------------------
+# Session state
+# ---------------------------------------------------------------------------
 if "expression" not in st.session_state:
     st.session_state.expression = ""
 if "result" not in st.session_state:
@@ -11,6 +13,9 @@ if "result" not in st.session_state:
 if "history" not in st.session_state:
     st.session_state.history = []
 
+# ---------------------------------------------------------------------------
+# Safe namespace for evaluation (only math functions/constants are allowed)
+# ---------------------------------------------------------------------------
 SAFE_NAMES = {
     "sin": math.sin, "cos": math.cos, "tan": math.tan,
     "asin": math.asin, "acos": math.acos, "atan": math.atan,
@@ -36,13 +41,19 @@ def evaluate(expr: str) -> str:
         return "Error: invalid expression"
 
 
+# ---------------------------------------------------------------------------
+# Callbacks
+# ---------------------------------------------------------------------------
 def calculate():
-    st.session_state.result = evaluate(st.session_state.expression)
-    if st.session_state.result and "Error" not in st.session_state.result:
+    result = evaluate(st.session_state.expression)
+    if result and "Error" not in result:
         st.session_state.history.insert(
-            0, f"{st.session_state.expression} = {st.session_state.result}"
+            0, f"{st.session_state.expression} = {result}"
         )
         st.session_state.history = st.session_state.history[:8]
+    # Show the result directly inside the same input bar
+    if result:
+        st.session_state.expression = result
 
 
 def append_to_expr(value: str):
@@ -60,18 +71,22 @@ def backspace():
     st.session_state.result = ""
 
 
-st.title("Scientific Calculator by Rija")
-
+# ---------------------------------------------------------------------------
+# UI
+# ---------------------------------------------------------------------------
+st.title("🧮 Scientific Calculator")
+st.caption(
+    "Type an expression on your keyboard and press **Enter**, "
+    "or build one using the buttons below with your mouse."
+)
 
 st.text_input(
     "Expression",
     key="expression",
     on_change=calculate,
+    placeholder="e.g. sin(pi/2) + sqrt(16)",
     label_visibility="collapsed",
 )
-
-if st.session_state.result:
-    st.markdown(f"## = {st.session_state.result}")
 
 st.divider()
 
@@ -110,4 +125,18 @@ for row in rows:
                     args=(label,), use_container_width=True,
                 )
 
+st.divider()
 
+with st.expander("ℹ️ Supported functions & history"):
+    st.markdown(
+        "**Functions:** `sin cos tan asin acos atan sinh cosh tanh "
+        "log ln sqrt exp factorial abs round radians degrees`\n\n"
+        "**Constants:** `pi`, `e`  •  **Power:** use `^` (e.g. `2^10`)\n\n"
+        "`log(x)` is base-10, `ln(x)` is natural log."
+    )
+    if st.session_state.history:
+        st.markdown("**Recent calculations:**")
+        for item in st.session_state.history:
+            st.text(item)
+    else:
+        st.text("No calculations yet.")
